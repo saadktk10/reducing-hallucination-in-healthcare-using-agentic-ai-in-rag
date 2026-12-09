@@ -1,7 +1,10 @@
 difficulty,verifier,n,precision,recall,f1,fnr,fpr
 easy,filter_b,108,0.5,1.0,0.6667,0.0,1.0
 easy,rouge,108,0.5,1.0,0.6667,0.0,1.0
+easy,filter_a,108,0.5699,0.9815,0.7211,0.0185,0.7407
 hard,filter_b,160,0.5,1.0,0.6667,0.0,1.0
 hard,rouge,160,0.5032,0.9875,0.6667,0.0125,0.975
+hard,filter_a,160,0.5374,0.9875,0.696,0.0125,0.85
 medium,filter_b,132,0.5,1.0,0.6667,0.0,1.0
 medium,rouge,132,0.5,1.0,0.6667,0.0,1.0
+medium,filter_a,132,0.5739,1.0,0.7293,0.0,0.7424

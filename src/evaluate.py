@@ -290,7 +290,11 @@ def evaluate_experiment(
     mcnemar_csv = tables_dir / "mcnemar.csv"
     if mcnemar_rows:
         with open(mcnemar_csv, "w", newline="", encoding="utf-8") as f:
-            fieldnames = list(mcnemar_rows[0].keys())
+            fieldnames: list[str] = []
+            for row in mcnemar_rows:
+                for key in row:
+                    if key not in fieldnames:
+                        fieldnames.append(key)
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             writer.writerows(mcnemar_rows)

@@ -5,9 +5,9 @@ Detailed implementation plan over 10 weeks. Each phase lists goal, owner, tasks,
 **Owners.** R1 = researcher leading Experiment 1. R2 = researcher leading Experiment 2. Both = both researchers. Agent = Antigravity.
 
 *Research phase closed: 2026-10-03. All experimental phases (P0–P10) completed; Phase 11 release packaging and final manuscript verification complete.*
-*Last updated: 2026-12-09, session 32. Updated at the end of every session (Rules section 9).*
+*Last updated: 2026-12-09, session 33. Updated at the end of every session (Rules section 9).*
 
-**Current status:** Phase 0 ✅ Done, Phase 0b ✅ Done, Phase 1 ✅ Done (Gate G1 resolved to Plan 2), Phase 2 ✅ Done, Phase 3 ✅ Done, Phase 4 ✅ Done, Phase 5 🟡 Partial (Filter B & Baseline accuracy runs, timing benchmarks, shadow cost computed; Filter A daily free-tier accumulation progressing: 382/400 cached, 18 remaining), Phase 6 ✅ Done (Gate G2 passed, Cohen's Kappa = 1.0000, 200 pairs merged), Phase 7 ✅ Done (Verifiers scored on RAG set: Filter B & ROUGE), Phase 8 ✅ Done (Exp 1 and Exp 2 evaluated: main tables, question/pair bootstrap CIs, McNemar, breakdowns, summary.md; site tiles live), Phase 9 ✅ Done (cross_experiment.py executed on Exp 1 and Exp 2, ranking agreement verified: Filter B > ROUGE, threshold transfer gap computed, 3 qualitative disagreements exported), Phase 10 ✅ Done (all 6 publication figures generated in 300 dpi PNG & vector PDF, results/REPORT.md index created, writeup digests and manuscript section drafts completed, test_writeup.py passing), Phase 11 ✅ Done (reproduction scripts verified on cache, manuscript finalized with pinned models/revisions, README and documentation synchronized for v1.0 release).
+**Current status:** Phase 0 ✅ Done, Phase 0b ✅ Done, Phase 1 ✅ Done (Gate G1 resolved to Plan 2), Phase 2 ✅ Done, Phase 3 ✅ Done, Phase 4 ✅ Done, Phase 5 🟡 Partial (All 400 Exp 1 test pairs scored for Filter A, Filter B, and ROUGE-L; Filter B & ROUGE timing and Filter A shadow cost complete; Filter A morning/evening timing runs pending), Phase 6 ✅ Done (Gate G2 passed, Cohen's Kappa = 1.0000, 200 pairs merged), Phase 7 ✅ Done (Verifiers scored on RAG set: Filter B & ROUGE), Phase 8 ✅ Done (Exp 1 and Exp 2 evaluated: main tables, question/pair bootstrap CIs, McNemar, breakdowns, summary.md; site tiles live), Phase 9 ✅ Done (cross_experiment.py executed on Exp 1 and Exp 2, ranking agreement verified: Filter B > ROUGE, threshold transfer gap computed, 3 qualitative disagreements exported), Phase 10 ✅ Done (all 6 publication figures generated in 300 dpi PNG & vector PDF, results/REPORT.md index created, writeup digests and manuscript section drafts completed, test_writeup.py passing), Phase 11 ✅ Done (reproduction scripts verified on cache, manuscript finalized with pinned models/revisions, README and documentation synchronized for v1.0 release).
 
 ## Snapshot
 
@@ -21,7 +21,7 @@ Status legend: ✅ done · 🟡 partial · 🔲 planned · 🔴 open defect · �
 | 2 | Experiment 1 pairs and splits | ✅ Done (2026-09-19). Canonical 250 questions / 500 pairs generated (100 dev / 400 test), zero question overlap, exact 50/50 balance. |
 | 3 | Verifiers and dev tuning | ✅ Done (2026-09-19). Verifiers implemented (baseline_rouge, filter_b, filter_a). Tested on dev. Thresholds frozen in results/thresholds.json (Filter B F1=0.67, ROUGE-L F1=0.67). Prompts frozen in FROZEN.json. 105 tests passing. |
 | 4 | Experiment 2 index and generation | ✅ Done (2026-09-20). 1,790 chunks, FAISS index built on CPU (451.8 MB peak RAM), 100% normal retrieval hit rate. 200 answers (100 normal, 100 degraded) generated via Groq qwen/qwen3.8-27b at temp 0 with zero leakage vs Exp 1. |
-| 5 | Experiment 1 test runs and timing | 🟡 Partial (2026-12-09). ROUGE-L & Filter B scored 400 test pairs (F1=0.6667 each, results/exp1/20260919-2151-bd5e507/metrics.json). Laptop timing done (Filter B pooled p50=332.1 ms, ROUGE p50=2.5 ms). Shadow cost $0.0575/1k. Filter A daily free-tier accumulation progressing: 382/400 test pairs cached (18 remaining). |
+| 5 | Experiment 1 test runs and timing | 🟡 Partial (2026-12-09). All 400 test pairs scored: Filter A F1=0.7135, FNR=0.0100, AUROC=0.8375, 0 parse failures (n=400, results/exp1/20260919-2151-bd5e507/metrics.json); ROUGE-L & Filter B F1=0.6667 each. Shadow cost $0.0793/1k. Filter B (p50=332.1 ms) & ROUGE (p50=2.5 ms) timing done; Filter A timing pending. |
 | 6 | Two-annotator labeling (Gate G2) | ✅ Done (2026-10-02). Human labeling on 200 pairs complete (100% agreement, Cohen's Kappa = 1.0000). Merged to labeled.jsonl (n=200, 4.5% Hallucinated). Gate G2 passed. |
 | 7 | Verifiers on the RAG set | ✅ Done (2026-10-02). Frozen dev thresholds applied to RAG set (n=200). Filter B (F1=0.0861) and ROUGE-L (F1=0.0861) scored (results/exp2/20261002-1129-cb0b4a7/). |
 | 8 | Metrics and statistics | ✅ Done (2026-10-02). Exp 1 and Exp 2 evaluated (n=400 test, n=200 RAG). Filter B Exp 2 F1=0.0861 [0.0392, 0.1395], ROUGE F1=0.0861 [0.0392, 0.1395], McNemar p=1.0. Condition breakdowns & summary.md generated. Site tiles live. |
@@ -317,7 +317,7 @@ Filter A, 5 calls on 50 test pairs (250 calls). Because temperature is 0, this m
 
 ### Acceptance criteria
 
-- [ ] Predictions for all 400 pairs per verifier (parse failures counted) — Filter B (400) and ROUGE-L (400) completed; Filter A pending quota resolution.
+- [x] Predictions for all 400 pairs per verifier (parse failures counted) — Filter A (400, 0 parse failures), Filter B (400), and ROUGE-L (400) completed (`results/exp1/20260919-2151-bd5e507/`).
 - [x] Timing JSON has machine info, load time, warm-up count, per-pass and pooled median and p95 (`timing_filter_b.json`, `timing_rouge.json`).
 - [ ] Filter A timed in two sessions at different times of day.
 - [x] No latency value comes from a cache hit (asserted in code).
@@ -501,6 +501,14 @@ A session that skips this leaves the site wrong, which is worse than no site. If
 | Private data published | P0b onward | CI grep of built `site/`, `data/` git-ignored |
 
 ## Session Log
+
+### 2026-12-09, session 33 (Agent)
+- Phases touched: P5 (🟡 -> 🟡)
+- Done: Completed the final 18 Phase 5 Filter A (`gemini-3.6-flash`) Exp 1 test pairs (383 to 400) under run ID `20260919-2151-bd5e507`. Wrote `predictions_filter_a.jsonl` (400/400, 0 parse failures), updated `metrics.json` and `run_manifest.json`, and ran `src.site_export`. Verified full test suite (128/128 passing), ruff lint (clean), and MkDocs strict build (0 warnings).
+- Numbers produced: Filter A Exp 1 F1 = 0.7135, FNR = 0.0100, AUROC = 0.8375, shadow cost = $0.0793/1k (n=400, results/exp1/20260919-2151-bd5e507/metrics.json)
+- Docs changed: Phase.md, docs/index.md, handover.md
+- Open / blocked: Phase 5b Filter A morning/evening timing runs (requires laptop timing checklist) and re-running Exp 1 evaluation / figures / site export with Filter A included.
+- Next session: Run `evaluate.py --exp exp1`, `cross_experiment.py`, `figures.py`, and `site_export` to incorporate Filter A into all Exp 1 tables/figures, or execute Phase 5b Filter A timing sessions.
 
 ### 2026-12-09, session 32 (Agent)
 - Phases touched: P5 (🟡 -> 🟡)

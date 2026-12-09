@@ -27,11 +27,25 @@
       "fnr": 0.0,
       "fpr": 1.0,
       "auroc": 0.5492
+    },
+    "filter_a": {
+      "n": 400,
+      "parse_failures": 0,
+      "precision": 0.5577,
+      "recall": 0.99,
+      "f1": 0.7135,
+      "f1_ci": [
+        0.6973,
+        0.7293
+      ],
+      "fnr": 0.01,
+      "fpr": 0.785,
+      "auroc": 0.8375
     }
   },
   "cost.filter_a.per_1k_usd": {
-    "value": 0.0575,
-    "display": "$0.0575",
+    "value": 0.0793,
+    "display": "$0.0793",
     "source": "results/exp1/20260919-2151-bd5e507/metrics.json",
     "checked_on": "2026-09-20"
   },
@@ -71,6 +85,25 @@
   "exp1.rouge.fnr": {
     "value": 0.005,
     "display": "0.0050",
+    "source": "results/exp1/20260919-2151-bd5e507/metrics.json"
+  },
+  "exp1.filter_a.f1": {
+    "value": 0.7135,
+    "display": "0.7135 [0.6973, 0.7293]",
+    "ci": [
+      0.6973,
+      0.7293
+    ],
+    "source": "results/exp1/20260919-2151-bd5e507/metrics.json"
+  },
+  "exp1.filter_a.fnr": {
+    "value": 0.01,
+    "display": "0.0100",
+    "source": "results/exp1/20260919-2151-bd5e507/metrics.json"
+  },
+  "exp1.mcnemar_ab.p": {
+    "value": 0.0,
+    "display": "p = 0.0000",
     "source": "results/exp1/20260919-2151-bd5e507/metrics.json"
   }
 }

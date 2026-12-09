@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-02T18:49:44.640933+00:00",
-  "git_sha": "7e0e83c",
+  "generated_at": "2026-12-09T09:39:14.449881+00:00",
+  "git_sha": "720f113",
   "numbers": {
     "pilot.unsupported_rate": {
       "value": 0.46,
@@ -13,8 +13,8 @@
       "source": "results/pilot/metrics.json"
     },
     "cost.filter_a.per_1k_usd": {
-      "value": 0.0575,
-      "display": "$0.0575",
+      "value": 0.0793,
+      "display": "$0.0793",
       "source": "results/exp1/20260919-2151-bd5e507/metrics.json",
       "checked_on": "2026-09-20"
     },
@@ -44,6 +44,25 @@
         0.6633,
         0.67
       ],
+      "source": "results/exp1/20260919-2151-bd5e507/metrics.json"
+    },
+    "exp1.filter_a.f1": {
+      "value": 0.7135,
+      "display": "0.7135 [0.6973, 0.7293]",
+      "ci": [
+        0.6973,
+        0.7293
+      ],
+      "source": "results/exp1/20260919-2151-bd5e507/metrics.json"
+    },
+    "exp1.filter_a.fnr": {
+      "value": 0.01,
+      "display": "0.0100",
+      "source": "results/exp1/20260919-2151-bd5e507/metrics.json"
+    },
+    "exp1.mcnemar_ab.p": {
+      "value": 0.0,
+      "display": "p = 0.0000",
       "source": "results/exp1/20260919-2151-bd5e507/metrics.json"
     },
     "exp2.filter_b.f1": {
