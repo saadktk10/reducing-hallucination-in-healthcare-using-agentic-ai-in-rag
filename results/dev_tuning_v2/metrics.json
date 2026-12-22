@@ -1,0 +1,12 @@
+{
+  "accuracy": {
+    "filter_b": {
+      "n": 0,
+      "parse_failures": 100
+    },
+    "rouge": {
+      "n": 0,
+      "parse_failures": 100
+    }
+  }
+}

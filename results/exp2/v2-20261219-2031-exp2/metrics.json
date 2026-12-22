@@ -1,0 +1,60 @@
+{
+  "accuracy": {
+    "filter_b": {
+      "n": 200,
+      "parse_failures": 0,
+      "precision": 0.0303,
+      "recall": 0.1111,
+      "f1": 0.0476,
+      "f1_ci": [
+        0.0,
+        0.1455
+      ],
+      "fnr": 0.8889,
+      "fpr": 0.1675,
+      "auroc": 0.5643
+    },
+    "rouge": {
+      "n": 200,
+      "parse_failures": 0,
+      "precision": 0.1786,
+      "recall": 0.5556,
+      "f1": 0.2703,
+      "f1_ci": [
+        0.0741,
+        0.4571
+      ],
+      "fnr": 0.4444,
+      "fpr": 0.1204,
+      "auroc": 0.8077
+    }
+  },
+  "exp2.filter_b.f1": {
+    "value": 0.0476,
+    "display": "0.0476 [0.0000, 0.1455]",
+    "ci": [
+      0.0,
+      0.1455
+    ],
+    "source": "results/exp2/v2-20261219-2031-exp2/metrics.json"
+  },
+  "exp2.filter_b.fnr": {
+    "value": 0.8889,
+    "display": "0.8889",
+    "source": "results/exp2/v2-20261219-2031-exp2/metrics.json"
+  },
+  "exp2.rouge.f1": {
+    "value": 0.2703,
+    "display": "0.2703 [0.0741, 0.4571]",
+    "ci": [
+      0.0741,
+      0.4571
+    ],
+    "source": "results/exp2/v2-20261219-2031-exp2/metrics.json"
+  },
+  "exp2.rouge.fnr": {
+    "value": 0.4444,
+    "display": "0.4444",
+    "source": "results/exp2/v2-20261219-2031-exp2/metrics.json"
+  }
+}

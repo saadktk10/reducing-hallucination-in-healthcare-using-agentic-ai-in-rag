@@ -1,0 +1,4 @@
+comparison,n_compared,both_correct,filter_b_only,rouge_only,both_incorrect,statistic,pvalue,filter_a_only
+filter_b_vs_rouge,400,127,142,49,82,49.0,0.0,
+filter_b_vs_filter_a,400,152,117,,42,89.0,0.059684,89
+rouge_vs_filter_a,400,85,,91,68,91.0,4.2e-05,156

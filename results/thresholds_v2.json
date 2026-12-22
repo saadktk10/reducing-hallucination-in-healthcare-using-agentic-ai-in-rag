@@ -1,0 +1,29 @@
+{
+  "filter_b": {
+    "threshold": 0.0017321204225784945,
+    "dev_f1": 0.7526881720430108,
+    "dev_precision": 0.813953488372093,
+    "dev_recall": 0.7,
+    "dev_fnr": 0.3,
+    "dev_fpr": 0.16,
+    "objective": "youden",
+    "model_id": "cross-encoder/nli-deberta-v3-small",
+    "premise_mode": "sentence_window",
+    "premise_window": 2,
+    "sentence_agg": "mean",
+    "tuned_on": "exp1_dev",
+    "date": "2026-12-19"
+  },
+  "rouge": {
+    "threshold": 0.35277777777777775,
+    "variant": "precision",
+    "dev_f1": 0.4266666666666667,
+    "dev_precision": 0.64,
+    "dev_recall": 0.32,
+    "dev_fnr": 0.68,
+    "dev_fpr": 0.18,
+    "objective": "youden",
+    "tuned_on": "exp1_dev",
+    "date": "2026-12-19"
+  }
+}

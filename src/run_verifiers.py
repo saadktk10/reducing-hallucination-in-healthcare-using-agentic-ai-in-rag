@@ -56,9 +56,9 @@ def resolve_run_dir(split: str, cfg: Config, explicit_run_id: str | None = None)
     latest_pointer = results_dir / "LATEST.json"
 
     if split == "dev":
-        out_dir = results_dir / "dev_tuning"
+        out_dir = results_dir / cfg.dev_tuning_dir
         out_dir.mkdir(parents=True, exist_ok=True)
-        return out_dir, "dev_tuning"
+        return out_dir, cfg.dev_tuning_dir
 
     exp_key = "exp1" if split == "test" else "exp2"
 
@@ -99,7 +99,7 @@ def resolve_run_dir(split: str, cfg: Config, explicit_run_id: str | None = None)
 
 def load_thresholds(cfg: Config) -> dict[str, float]:
     """Load frozen thresholds if available."""
-    thresh_file = Path(cfg.paths.results) / "thresholds.json"
+    thresh_file = Path(cfg.paths.results) / cfg.thresholds_file
     if not thresh_file.exists():
         return {}
 
@@ -295,6 +295,9 @@ def main() -> None:
                 num_threads=cfg.filter_b.num_threads,
                 batch_size=cfg.filter_b.batch_size,
                 max_length=cfg.filter_b.max_length,
+                premise_mode=cfg.filter_b.premise_mode,
+                premise_window=cfg.filter_b.premise_window,
+                sentence_agg=cfg.filter_b.sentence_agg,
             )
         )
     if args.verifier in ("all", "filter_a"):
@@ -351,6 +354,10 @@ def main() -> None:
             "split": args.split,
             "n_pairs": len(pairs),
             "thresholds": thresholds,
+            "thresholds_file": cfg.thresholds_file,
+            "filter_b_premise_mode": cfg.filter_b.premise_mode,
+            "filter_b_premise_window": cfg.filter_b.premise_window,
+            "filter_b_sentence_agg": cfg.filter_b.sentence_agg,
         },
     )
 

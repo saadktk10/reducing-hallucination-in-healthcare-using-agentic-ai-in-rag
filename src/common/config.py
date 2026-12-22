@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from dotenv import load_dotenv
@@ -103,6 +103,13 @@ class FilterBConfig(BaseModel):
     batch_size: int = 16
     max_length: int = 512
     sentence_splitter: str = "pysbd"
+    # v2 options (defaults reproduce v1 exactly).
+    # premise_mode "chunks": token chunks of the context as premises (v1).
+    # premise_mode "sentence_window": sliding windows of `premise_window` context sentences (SummaC-style).
+    premise_mode: Literal["chunks", "sentence_window"] = "chunks"
+    premise_window: int = 2
+    # How per-sentence support scores combine into one answer score.
+    sentence_agg: Literal["min", "mean"] = "min"
 
 
 class BaselineConfig(BaseModel):
@@ -133,6 +140,11 @@ class Config(BaseModel):
     project: str = "hallucination-verifier-c"
     seed: int = 42
     plan: int = 1
+    # Threshold file under paths.results, and the dev objective used to tune it.
+    # v1: thresholds.json + "f1". v2: thresholds_v2.json + "youden" (max F1 degenerates to flag-everything).
+    thresholds_file: str = "thresholds.json"
+    threshold_objective: Literal["f1", "youden"] = "f1"
+    dev_tuning_dir: str = "dev_tuning"
 
     paths: PathsConfig = Field(default_factory=PathsConfig)
     datasets: DatasetsConfig

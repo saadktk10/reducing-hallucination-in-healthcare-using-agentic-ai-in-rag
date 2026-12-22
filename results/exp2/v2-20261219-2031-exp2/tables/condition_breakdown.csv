@@ -1,0 +1,5 @@
+condition,verifier,n,precision,recall,f1,fnr,fpr
+normal,filter_b,100,0.0,0.0,0.0,1.0,0.0421
+normal,rouge,100,0.3333,0.4,0.3636,0.6,0.0421
+degraded,filter_b,100,0.0345,0.25,0.0606,0.75,0.2917
+degraded,rouge,100,0.1364,0.75,0.2308,0.25,0.1979

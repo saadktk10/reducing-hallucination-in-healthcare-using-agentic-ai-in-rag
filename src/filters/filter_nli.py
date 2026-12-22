@@ -22,6 +22,27 @@ from src.common.text import split_sentences, token_chunks
 logger = logging.getLogger(__name__)
 
 
+def sentence_windows(sentences: list[str], window: int) -> list[str]:
+    """Sliding windows of `window` consecutive sentences (stride 1). Fewer sentences -> one window."""
+    sentences = [s for s in sentences if s.strip()]
+    if not sentences:
+        return []
+    if len(sentences) <= window:
+        return [" ".join(sentences)]
+    return [" ".join(sentences[i : i + window]) for i in range(len(sentences) - window + 1)]
+
+
+def aggregate_sentences(scores: list[float], how: str) -> float:
+    """Combine per-sentence support scores: 'min' (v1, strictest) or 'mean' (v2)."""
+    if not scores:
+        return 0.0
+    if how == "min":
+        return min(scores)
+    if how == "mean":
+        return sum(scores) / len(scores)
+    raise ValueError(f"Unknown aggregation: {how}")
+
+
 class NLIVerifier:
     """Filter B: Local NLI Cross-Encoder verifier.
 
@@ -37,11 +58,23 @@ class NLIVerifier:
         num_threads: int = 6,
         batch_size: int = 16,
         max_length: int = 512,
+        premise_mode: str = "chunks",
+        premise_window: int = 2,
+        sentence_agg: str = "min",
     ) -> None:
+        if premise_mode not in ("chunks", "sentence_window"):
+            raise ValueError(f"Unknown premise_mode: {premise_mode}")
+        if sentence_agg not in ("min", "mean"):
+            raise ValueError(f"Unknown sentence_agg: {sentence_agg}")
+        if premise_window < 1:
+            raise ValueError("premise_window must be >= 1")
         self.model_id = model_id
         self.num_threads = num_threads
         self.batch_size = batch_size
         self.max_length = max_length
+        self.premise_mode = premise_mode
+        self.premise_window = premise_window
+        self.sentence_agg = sentence_agg
 
         self.tokenizer: Any = None
         self.model: Any = None
@@ -104,11 +137,13 @@ class NLIVerifier:
                 premises = [p[0] for p in batch]
                 hypotheses = [p[1] for p in batch]
 
+                # v1 used truncation=True (longest_first); kept so v1 scores reproduce.
+                # v2 truncates only the premise so the answer sentence is never cut.
                 inputs = self.tokenizer(
                     premises,
                     hypotheses,
                     padding=True,
-                    truncation=True,
+                    truncation=True if self.premise_mode == "chunks" else "only_first",
                     max_length=self.max_length,
                     return_tensors="pt",
                 )
@@ -119,6 +154,23 @@ class NLIVerifier:
                 scores.extend(entail_probs)
 
         return scores
+
+    def _premises(self, context: str, sentences: list[str]) -> list[str]:
+        """Build premise strings for the context according to premise_mode."""
+        if self.premise_mode == "sentence_window":
+            return sentence_windows(split_sentences(context), self.premise_window) or [context]
+
+        # v1: token chunks with budget max_length - max_sentence_tokens - 3
+        sent_token_lens = [
+            len(self.tokenizer.encode(s, add_special_tokens=False)) for s in sentences
+        ]
+        max_sent_tok = max(sent_token_lens) if sent_token_lens else 50
+        chunk_budget = max(64, self.max_length - max_sent_tok - 3)
+
+        chunks = token_chunks(context, budget=chunk_budget, tokenizer=self.tokenizer)
+        if not chunks:
+            chunks = [context] if context.strip() else [""]
+        return chunks
 
     def score(self, context: str, answer: str, pair_id: str = "") -> VerifierResult:
         """Score a single context-answer pair using NLI cross-encoder."""
@@ -139,17 +191,7 @@ class NLIVerifier:
                 details={"sentence_scores": {}, "note": "empty_answer"},
             )
 
-        # Token budget for context chunks: max_length - max_sentence_tokens - 3
-        # Calculate max sentence tokens
-        sent_token_lens = [
-            len(self.tokenizer.encode(s, add_special_tokens=False)) for s in sentences
-        ]
-        max_sent_tok = max(sent_token_lens) if sent_token_lens else 50
-        chunk_budget = max(64, self.max_length - max_sent_tok - 3)
-
-        chunks = token_chunks(context, budget=chunk_budget, tokenizer=self.tokenizer)
-        if not chunks:
-            chunks = [context] if context.strip() else [""]
+        chunks = self._premises(context, sentences)
 
         # Build cross-product of (chunk, sentence)
         pairs_to_score: list[tuple[str, str]] = []
@@ -167,7 +209,7 @@ class NLIVerifier:
             idx += len(chunks)
             sentence_scores[s] = max(c_probs) if c_probs else 0.0
 
-        answer_score = min(sentence_scores.values()) if sentence_scores else 0.0
+        answer_score = aggregate_sentences(list(sentence_scores.values()), self.sentence_agg)
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
         return VerifierResult(
